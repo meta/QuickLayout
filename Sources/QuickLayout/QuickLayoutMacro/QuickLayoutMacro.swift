@@ -18,9 +18,16 @@ public struct QuickLayout: ExtensionMacro, MemberMacro, MemberAttributeMacro {
     conformingTo protocols: [TypeSyntax],
     in context: some MacroExpansionContext
   ) throws -> [ExtensionDeclSyntax] {
+    // The extension names the type, so it needs the availability of the type.
+    let availability = declaration.attributes.compactMap { element -> String? in
+      guard case let .attribute(attribute) = element, attribute.attributeName.trimmedDescription == "available" else {
+        return nil
+      }
+      return attribute.trimmedDescription + "\n"
+    }.joined()
     let declSyntax: DeclSyntax =
       """
-      extension \(type.trimmed): HasBody {}
+      \(raw: availability)extension \(type.trimmed): HasBody {}
       """
     guard let extensionSyntax = declSyntax.as(ExtensionDeclSyntax.self) else {
       return []

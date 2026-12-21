@@ -5,13 +5,16 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import FBServerSnapshotSwiftTestingSupport
 import FBServerSnapshotTestCase
 import QuickLayoutBridge
-import XCTest
+import Testing
 
 @MainActor
-final class OffsetServerSnapshotTests: FBServerSnapshotTestCase {
+@Suite(.serialized, .snapshot)
+struct OffsetServerSnapshotTests {
 
+  @Test
   func testOffset() {
 
     let size = 20

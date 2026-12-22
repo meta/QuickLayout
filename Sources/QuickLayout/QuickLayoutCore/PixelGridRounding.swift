@@ -8,21 +8,41 @@
 import Foundation
 import UIKit
 
+/// The main thread reads its own value, so it never waits for another thread's initializer. Other threads reuse that
+/// value, and wait on the main queue only if the main thread hasn't started reading it.
 private struct ScreenScale {
-  static let value: CGFloat = {
+  static var value: CGFloat {
+    Thread.isMainThread ? mainThreadValue : otherThreadValue
+  }
+
+  private static let mainThreadValueLock = NSLock()
+  // SAFETY: Only accessed while holding `mainThreadValueLock`.
+  // patternlint-disable-next-line swift-nonisolated-unsafe
+  nonisolated(unsafe) private static var publishedMainThreadValue: CGFloat?
+
+  private static let mainThreadValue: CGFloat = {
+    mainThreadValueLock.lock()
+    defer { mainThreadValueLock.unlock() }
     var scale: CGFloat = 1.0
     #if !os(visionOS)
-    if Thread.isMainThread {
-      MainActor.assumeIsolated { // patternlint-disable-line swift-mainactor-assumeisolated
-        scale = UIScreen.main.scale
-      }
-    } else {
-      DispatchQueue.main.sync {
-        scale = UIScreen.main.scale
-      }
+    MainActor.assumeIsolated { // patternlint-disable-line swift-mainactor-assumeisolated
+      // @lint-ignore TURBINELINT uiscreen-main-usage -- No view here, and QuickLayoutCore has no dependencies.
+      scale = UIScreen.main.scale // ast-grep-ignore: common/swift/no-uiscreen-main
     }
     #endif
+    publishedMainThreadValue = scale
     return scale
+  }()
+
+  private static let otherThreadValue: CGFloat = {
+    #if os(visionOS)
+    return 1.0
+    #else
+    mainThreadValueLock.lock()
+    let published = publishedMainThreadValue
+    mainThreadValueLock.unlock()
+    return published ?? DispatchQueue.main.sync { mainThreadValue }
+    #endif
   }()
 }
 

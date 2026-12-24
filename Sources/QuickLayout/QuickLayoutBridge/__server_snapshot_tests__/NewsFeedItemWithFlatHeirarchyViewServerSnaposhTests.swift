@@ -5,12 +5,15 @@
  * LICENSE file in the root directory of this source tree.
  */
 
+import FBServerSnapshotSwiftTestingSupport
 import FBServerSnapshotTestCase
 import FBTestImageGenerator
 import QuickLayoutBridge
+import Testing
 
 @MainActor
-final class NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests: FBServerSnapshotTestCase {
+@Suite(.serialized, .snapshot)
+struct NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests {
 
   private func runTest(content: TestNewsFeedView.Content) {
     let view = TestNewsFeedView()
@@ -42,6 +45,7 @@ final class NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests: FBServerSnapsho
     )
   }
 
+  @Test
   func testShortText() {
     let content = TestNewsFeedView.Content(
       actionText: "Action",
@@ -57,6 +61,7 @@ final class NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests: FBServerSnapsho
     runTest(content: content)
   }
 
+  @Test
   func testLongText() {
     let content = TestNewsFeedView.Content(
       actionText: "Action Nulla non sem et tortor euismod ornare. Duis blandit porta. End!!!",
@@ -72,6 +77,7 @@ final class NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests: FBServerSnapsho
     runTest(content: content)
   }
 
+  @Test
   func testLongTextMultiline() {
     let content = TestNewsFeedView.Content(
       actionText: "Action Nulla non sem et tortor euismod ornare. Duis blandit porta. End!!!",
@@ -87,6 +93,7 @@ final class NewsFeedItemWithFlatHeirarchyViewServerSnaposhTests: FBServerSnapsho
     runTest(content: content)
   }
 
+  @Test
   func test_GetStarted() {
     let content = TestNewsFeedView.Content(
       actionText: "Action Nulla non sem et tortor euismod ornare. Duis blandit porta. End!!!",
